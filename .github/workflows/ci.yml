@@ -1,0 +1,40 @@
+name: CI
+
+# Runs on every pull request so reviewers see build and test results before
+# approving, and is reused by the release workflow after a merge to main.
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: ["17", "21"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      - name: Compile, test and package
+        run: mvn --batch-mode --no-transfer-progress verify
+
+      - name: Smoke test the packaged command
+        run: |
+          test "$(java -jar target/unit-grader.jar grade 84.2 Fahrenheit Rankine 543.94)" = "correct"
+          java -jar target/unit-grader.jar batch examples/worksheet.csv
+
+      - name: Upload coverage report
+        if: matrix.java == '21'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: target/site/jacoco/
