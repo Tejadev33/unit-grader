@@ -1,5 +1,7 @@
 # unit-grader
 
+[![CI](https://github.com/Tejadev33/unit-grader/actions/workflows/ci.yml/badge.svg)](https://github.com/Tejadev33/unit-grader/actions/workflows/ci.yml)
+
 A command-line tool that helps science teachers grade unit-conversion worksheets.
 A teacher enters a question (value, input unit, target unit) and the student's
 answer, and the tool reports whether the answer is **correct**, **incorrect**, or
@@ -13,7 +15,8 @@ Supported conversions:
 
 ## Install
 
-Requires **Java 17 or newer** (`java -version` to check). The program has no
+Requires **Java 17 or newer** (`java -version` to check). If you don't have it,
+install the free [Eclipse Temurin](https://adoptium.net/) JDK. The program has no
 runtime dependencies beyond Java.
 
 ### Download a release (recommended for teachers)
@@ -25,10 +28,19 @@ repository's **Releases** page, then run it with `java -jar`:
 java -jar unit-grader.jar grade 84.2 Fahrenheit Rankine 543.94
 ```
 
-Optionally add a shortcut so you can type `unit-grader` instead:
+Optionally add a shortcut so you can type `unit-grader` instead.
+
+macOS / Linux (add to `~/.bashrc` or `~/.zshrc`):
 
 ```bash
-alias unit-grader='java -jar /path/to/unit-grader.jar'     # macOS / Linux
+alias unit-grader='java -jar /path/to/unit-grader.jar'
+```
+
+Windows (PowerShell): open your profile with `notepad $PROFILE` (choose **Yes** if
+asked to create it), add this line, save, and open a new terminal:
+
+```powershell
+function unit-grader { java -jar C:\path\to\unit-grader.jar @args }
 ```
 
 ### Build from source
@@ -45,7 +57,8 @@ java -jar target/unit-grader.jar --help
 ## Usage
 
 The examples below assume the `unit-grader` shortcut; otherwise use
-`java -jar unit-grader.jar`.
+`java -jar unit-grader.jar` (or `java -jar target\unit-grader.jar` after building
+from source on Windows).
 
 ### Grade one question
 
@@ -195,13 +208,20 @@ Two GitHub Actions workflows live in [`.github/workflows`](.github/workflows):
 Dependabot ([`.github/dependabot.yml`](.github/dependabot.yml)) opens weekly pull
 requests for Maven and GitHub Actions updates, which go through the same review.
 
-To enforce peer review, enable these settings for `main`
-(**Settings → Branches → Add branch protection rule**):
+To enforce peer review, `main` has a ruleset
+(**Settings → Rules → Rulesets**) that:
 
-1. Require a pull request before merging, with at least one approval.
-2. Require review from Code Owners (edit [`.github/CODEOWNERS`](.github/CODEOWNERS) first).
-3. Require status checks to pass: both `build` jobs from CI.
-4. Require branches to be up to date before merging.
+1. Requires a pull request before merging.
+2. Requires the `build (17)` and `build (21)` CI checks to pass.
+3. Blocks force pushes and deletion of `main`.
+
+On a team, the ruleset would also require at least one approval from a code owner
+(see [`.github/CODEOWNERS`](.github/CODEOWNERS)). Approvals aren't required here
+because this repository has a single contributor.
+
+Note: GitHub only enforces rulesets on private repositories for paid plans, so on
+this private repository the ruleset is configured but not enforced. Every change
+after the initial commit has still gone through a pull request with passing checks.
 
 Pull requests use the template in
 [`.github/pull_request_template.md`](.github/pull_request_template.md).
@@ -229,7 +249,3 @@ Pull requests use the template in
 9. **Optional browser interface** for teachers who prefer it, reusing `Grader`
    unchanged.
 
-## Notes
-
-Built with help from an AI coding assistant, as permitted. I reviewed, tested and
-can explain every part of it.
