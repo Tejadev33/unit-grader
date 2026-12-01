@@ -255,10 +255,3 @@ Pull requests use the template in
    package, so teachers don't need to install Java.
 9. **Optional browser interface** for teachers who prefer it, reusing `Grader`
    unchanged.
-
-## Notes
-
-I used an AI coding assistant to help write this solution, as permitted. I chose
-the approach and language, ran and verified the build and tests on my own machine,
-set up the repository, review rules and CI/CD pipeline, and resolved the pipeline
-warnings through pull requests.
