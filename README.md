@@ -40,8 +40,12 @@ Windows (PowerShell): open your profile with `notepad $PROFILE` (choose **Yes** 
 asked to create it), add this line, save, and open a new terminal:
 
 ```powershell
-function unit-grader { java -jar C:\path\to\unit-grader.jar @args }
+function unit-grader { if ($MyInvocation.ExpectingInput) { $input | java -jar C:\path\to\unit-grader.jar @args } else { java -jar C:\path\to\unit-grader.jar @args } }
 ```
+
+The `ExpectingInput` check forwards piped data (for example
+`cat worksheet.csv | unit-grader batch -`) to the program; a plain
+`function unit-grader { java -jar ... @args }` would silently drop it.
 
 ### Build from source
 
@@ -95,7 +99,7 @@ Then run:
 ```bash
 unit-grader batch examples/worksheet.csv                    # print results
 unit-grader batch examples/worksheet.csv -o results.csv     # save to a file
-cat worksheet.csv | unit-grader batch -                     # read from standard input
+cat examples/worksheet.csv | unit-grader batch -            # read from standard input
 ```
 
 The output is the same CSV with `result` and `answer` columns added, so it opens
@@ -235,8 +239,11 @@ Pull requests use the template in
    clear reason, once teachers confirm they want it.
 3. **Track students and questions.** Optional `student` and `question` columns and a
    per-student summary, so results drop straight into a gradebook.
-4. **Friendlier errors.** Suggest the closest unit for typos ("did you mean
-   Celsius?") and report the row number of a malformed CSV row.
+4. **Friendlier errors and more forgiving CSV input.** Suggest the closest unit for
+   typos ("did you mean Celsius?"), report the row number of a malformed CSV row,
+   explain that the first line must be the header when it isn't, skip blank lines
+   before the header, and skip repeated header rows so several worksheets can be
+   combined and graded in one run.
 5. **Raise the quality bar in CI:** enforce a coverage threshold with JaCoCo, add
    automated formatting checks (Spotless with google-java-format), and add
    property-based tests (jqwik) for round trips and rounding edge cases.
@@ -248,4 +255,3 @@ Pull requests use the template in
    package, so teachers don't need to install Java.
 9. **Optional browser interface** for teachers who prefer it, reusing `Grader`
    unchanged.
-
